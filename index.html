@@ -179,6 +179,10 @@ body.hg #tb{display:none}
 #hg #hgt button.on{background:var(--acc);border-color:#fff;color:#1b1d24}
 #hg #hgc{display:flex;justify-content:flex-start;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px calc(10px + env(safe-area-inset-left,0px)) 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab}#hg #hgc::-webkit-scrollbar{display:none}
 #hg #hgc>*{flex:none}#hg #hgs .tc{width:100px;padding:4px 6px 5px;font-size:11px;border-width:1.5px}#hg #hgs .tc small{font-size:9px}#hg #hgs .tc img{width:100%;height:auto}
+#hg #hgs .cc,#hg #hgs .mp{width:100px;padding:4px 6px 5px;font-size:11px;border-width:1.5px;border-radius:14px}
+#hg #hgs .cc small{font-size:9px}
+#hg #hgs .cc img{width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;margin-bottom:2px;border-radius:6px}
+#hg #hgs .mp i{height:auto;aspect-ratio:2/1;margin-bottom:2px;border-radius:6px}
 #hbt{bottom:calc(142px + env(safe-area-inset-bottom,0px))}#hg #hgh{bottom:calc(142px + env(safe-area-inset-bottom,0px))}#hg #hca{margin-top:4px}#hg #hca button{padding:4px 8px;font-size:11px}#hg #hcn{font-size:10px}
 #rot{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;background:#0b0e24;color:#fff;text-align:center;font:800 20px Unbounded,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
 #rot i{display:block;position:relative;width:54px;height:90px;border:5px solid var(--acc);border-radius:12px;animation:rr 2.2s ease-in-out infinite}
@@ -192,9 +196,9 @@ body.hg #tb{display:none}
 #hg #hbt{display:none}
 #hca{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));width:190px;padding:8px 10px;border-radius:12px;background:rgba(10,14,34,.86);border:1px solid rgba(255,255,255,.25);pointer-events:auto}
 #hg #hgh{bottom:auto;top:calc(54px + env(safe-area-inset-top,0px));width:auto;max-width:92vw;white-space:nowrap;transition:opacity .6s;pointer-events:none;opacity:.85}
-#hg #hgs:not(.open){padding-top:0;background:none;pointer-events:none}
-#hg #hgs:not(.open) #hgc{display:none}
-#hg #hgt{pointer-events:none}#hg #hgt button{pointer-events:auto;height:34px;padding:0 16px;font-size:12px;border-radius:17px}
+#hg #hgs{transition:transform .32s cubic-bezier(.2,.8,.2,1);padding-top:16px}
+#hg #hgs:not(.open){transform:translateY(var(--ty,130px));pointer-events:none}
+#hg #hgt{pointer-events:auto}#hg #hgt button{height:34px;padding:0 16px;font-size:12px;border-radius:17px}
 </style>
 </head>
 <body>
@@ -529,6 +533,57 @@ try{const b64=s=>{const t=atob(s),u=new Uint8Array(t.length);for(let k=0;k<t.len
     return{ge,c:new W.Color(p.c[0],p.c[1],p.c[2]),t:p.t}}));return o})}catch(e){console.error(e);GEO=null}
 try{if(GEO)splitGun(GEO[2],1.45)}catch(e){console.error(e)}
 try{GEO.forEach(G=>G.gun.forEach(p=>{p.t=1;p.c=G.tur[0].c.clone()}))}catch(e){console.error(e)} /* орудия окрашены в цвет танка (и камуфляж) */
+try{if(GEO)extraTanks()}catch(e){console.error(e)}
+/* ===== новые танки: Centurion Action X, Type 71, Vz. 55 — собраны кодом в той же системе модулей (корпус, башня, орудие, гусеницы) ===== */
+function extraTanks(){
+  const T=(g,x,y,z,rx,ry,rz)=>{if(rx)g.rotateX(rx);if(ry)g.rotateY(ry);if(rz)g.rotateZ(rz);g.translate(x||0,y||0,z||0);return g};
+  const bx=(w,h,d,x,y,z,rx,ry,rz)=>T(new W.BoxGeometry(w,h,d),x,y,z,rx,ry,rz);
+  const cy=(r1,r2,h,sg,x,y,z,ax)=>{const g=new W.CylinderGeometry(r1,r2,h,sg);if(ax==='z')g.rotateX(PI/2);else if(ax==='x')g.rotateZ(PI/2);g.translate(x,y,z);return g};
+  const sdp=(pts,w,x0)=>{const sh=new W.Shape();pts.forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));const g=new W.ExtrudeGeometry(sh,{depth:w,bevelEnabled:false});g.rotateY(-PI/2);g.translate(w/2+(x0||0),0,0);return g};
+  const tpp=(pts,h,y0)=>{const sh=new W.Shape();pts.forEach((q,i)=>i?sh.lineTo(q[0],-q[1]):sh.moveTo(q[0],-q[1]));const g=new W.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});g.rotateX(-PI/2);g.translate(0,y0,0);return g};
+  const ell=(rx,rz,cz,n)=>{const r=[];n=n||14;for(let i=0;i<n;i++){const a=i/n*2*PI;r.push([Math.sin(a)*rx,cz+Math.cos(a)*rz])}return r};
+  const sc=(p,sx,sz)=>p.map(q=>[q[0]*sx,q[1]*sz]);
+  const mg=gs=>{const arr=gs.map(g=>(g.index?g.toNonIndexed():g).attributes.position.array);let n=0;arr.forEach(a=>n+=a.length);const pos=new Float32Array(n);let o=0;arr.forEach(a=>{pos.set(a,o);o+=a.length});const ge=new W.BufferGeometry();ge.setAttribute('position',new W.BufferAttribute(pos,3));ge.computeVertexNormals();return ge};
+  const DK=new W.Color(.16,.16,.15),part=(g,c,t)=>({ge:mg(g),c,t});
+  /* ходовая одного борта: лента, катки, ведущее и направляющее колесо, поддерживающие ролики */
+  const gear=(cx,w,L,rw,wz,top,rolls)=>{const g=[],sg=Math.sign(cx),wx=cx+sg*(w/2-.03);
+    g.push(sdp([[-L/2-.5,.45],[-L/2-.2,.05],[L/2+.2,.05],[L/2+.7,.5],[L/2+.4,top-.1],[-L/2-.3,top]],w,cx));
+    wz.forEach(z=>g.push(cy(rw,rw,.34,12,wx,rw,z,'x')));g.push(cy(rw*1.1,rw*1.1,.34,12,wx,rw*1.1,-L/2-.1,'x'));g.push(cy(rw*.95,rw*.95,.34,12,wx,rw*.95,L/2+.25,'x'));
+    rolls.forEach(z=>g.push(cy(.14,.14,.3,8,wx,top-.12,z,'x')));return g};
+  const S2=[-1,1];
+  /* ---- Centurion Action X: высокий корпус с бортовыми экранами, шесть катков в тележках, литая башня, 105-мм с эвакуатором ---- */
+  {const col=new W.Color(.36,.40,.29),gy=2.1,gz=1.95,hull=[sdp([[-3.55,.5],[-3.7,1.3],[-3.1,1.65],[.8,1.65],[3.3,1],[3.55,.62],[3.3,.5]],2.6,0)],hd=[];
+    S2.forEach(s=>{hull.push(bx(.8,.07,6.6,s*1.55,1.28,-.2),bx(.8,.07,1.2,s*1.55,1.12,3.55,.3));for(let k=0;k<4;k++)hull.push(bx(.08,.72,1.35,s*2.02,1,-2.7+k*1.6));hd.push(bx(.3,.26,.25,s*1.15,1.3,3.45))});
+    hd.push(bx(1.7,.05,2.2,0,1.67,-1.7),bx(.6,.1,.6,-.5,1.68,1.9),bx(2,.5,.5,0,1.5,-3.5),bx(.9,.12,.5,.5,1.66,1.2));
+    const OT=[[-1,-2.3],[1,-2.3],[1.55,-1.5],[1.7,.2],[1.45,1.4],[.8,2.05],[-.8,2.05],[-1.45,1.4],[-1.7,.2],[-1.55,-1.5]];
+    const tb=[tpp(OT,.75,1.6),tpp(sc(OT,.84,.88),.5,2.35),tpp([[-1.1,-3],[1.1,-3],[1.35,-2.2],[-1.35,-2.2]],.8,1.65),bx(.55,.75,1.1,1.25,2.15,1.5,.0,.35),bx(.55,.75,1.1,-1.25,2.15,1.5,.0,-.35)];
+    const td=[cy(.4,.43,.3,10,.7,2.98,-.4),cy(.26,.26,.1,8,.7,3.16,-.4),bx(.7,.08,.6,-.7,2.9,-.9),cy(.04,.04,1,6,.7,3.35,.1,'z'),cy(.1,.12,.3,8,-1.2,2.9,-2.4)];
+    const gn=[bx(1,.8,.5,0,gy,gz+.15),cy(.12,.13,5,10,0,gy,gz+2.7,'z'),cy(.2,.2,.9,10,0,gy,gz+3.6,'z'),cy(.15,.15,.3,8,0,gy,gz+5.3,'z')];
+    GEO.push({hull:[part(hull,col,1),part(hd,DK,0),part(gear(-1.55,.65,6.5,.43,[-2.3,-1.55,-.4,.35,1.5,2.25],1.12,[-1.9,0,1.9]),DK,0),part(gear(1.55,.65,6.5,.43,[-2.3,-1.55,-.4,.35,1.5,2.25],1.12,[-1.9,0,1.9]),DK,0)],tur:[part(tb,col,1),part(td,DK,0)],gun:[part(gn,col,1)]});GCFG.push({tz:0,gy,gz,mz:gz+5.45})}
+  /* ---- Type 71: низкий обтекаемый корпус, широкие крылья, граненая клиновидная башня, термокожух на 105-мм ---- */
+  {const col=new W.Color(.40,.42,.32),gy=1.9,gz=1.7,hull=[sdp([[-3.4,.5],[-3.55,1.15],[-3,1.4],[.6,1.4],[3,.9],[3.3,.62],[3.1,.5]],2.7,0)],hd=[];
+    S2.forEach(s=>{hull.push(bx(.95,.07,6.8,s*1.65,1.15,-.2),bx(.5,.35,1,s*1.7,1.37,-1.6),bx(.5,.35,1,s*1.7,1.37,-.3),bx(.95,.07,1,s*1.65,.98,3.5,.3));hd.push(bx(.28,.24,.22,s*1.1,1.18,3.15))});
+    hd.push(bx(1.6,.25,.12,0,1.12,2.8,.7),bx(1.7,.05,2.2,0,1.42,-1.6),bx(.6,.1,.6,0,1.45,1.5));
+    const OT=[[-.9,-2.1],[.9,-2.1],[1.5,-.5],[1.55,.8],[.75,1.95],[-.75,1.95],[-1.55,.8],[-1.5,-.5]];
+    const tb=[tpp(OT,.5,1.4),tpp(sc(OT,.86,.9),.4,1.9),tpp(sc(OT,.66,.78),.3,2.3),tpp([[-1,-2.8],[1,-2.8],[1.25,-2.1],[-1.25,-2.1]],.65,1.45)];
+    const td=[cy(.45,.48,.35,10,.75,2.85,-.2),cy(.3,.3,.12,8,.75,3.08,-.2),bx(.6,.08,.5,-.7,2.62,-.7),cy(.04,.04,.9,6,.75,3.2,.4,'z')];
+    const gn=[bx(.9,.7,.5,0,gy,gz+.2),cy(.115,.12,5,10,0,gy,gz+2.75,'z'),cy(.17,.17,3.2,10,0,gy,gz+2.8,'z'),cy(.2,.2,.5,10,0,gy,gz+3.9,'z'),cy(.14,.14,.3,8,0,gy,gz+5.3,'z')];
+    GEO.push({hull:[part(hull,col,1),part(hd,DK,0),part(gear(-1.65,.7,6.2,.5,[-2.45,-1.22,0,1.22,2.45],1.15,[-1.8,0,1.8]),DK,0),part(gear(1.65,.7,6.2,.5,[-2.45,-1.22,0,1.22,2.45],1.15,[-1.8,0,1.8]),DK,0)],tur:[part(tb,col,1),part(td,DK,0)],gun:[part(gn,col,1)]});GCFG.push({tz:0,gy,gz,mz:gz+5.45})}
+  /* ---- Vz. 55: тяжёлый, широкий корпус с укладками на крыльях, овальная литая башня, 122-мм с двухкамерным дульным тормозом ---- */
+  {const col=new W.Color(.34,.38,.33),gy=2.15,gz=2.05,hull=[sdp([[-3.5,.5],[-3.55,1.4],[-3,1.75],[1,1.75],[3,1.25],[3.45,.8],[3.3,.5]],3,0)],hd=[];
+    S2.forEach(s=>{hull.push(bx(.9,.07,7.2,s*1.8,1.35,-.1),bx(.5,.45,1.3,s*1.85,1.6,-2.2),bx(.5,.45,1.3,s*1.85,1.6,-.6),bx(.9,.07,1,s*1.8,1.1,3.7,.3));hd.push(bx(.3,.26,.25,s*1.2,1.42,3.2),cy(.3,.3,1.1,10,s*.7,1.95,-3.1,'z'))});
+    hd.push(bx(1.8,.05,2.2,0,1.77,-1.9),bx(.6,.1,.6,-.6,1.78,1.6),bx(1.2,.3,.12,0,1.4,3,.65));
+    const tb=[tpp(ell(1.65,2.4,-.1),.6,1.75),tpp(ell(1.35,2,-.1),.45,2.35),tpp(ell(.95,1.35,-.2),.3,2.8),tpp(ell(1.2,1,-2.2,12),.8,1.8)];
+    const td=[cy(.42,.46,.35,10,.8,3.05,-.7),cy(.28,.28,.12,8,.8,3.28,-.7),bx(.5,.45,.55,-1,3,-.2),cy(.05,.05,.8,6,-.2,3.4,-.9,'z')];
+    const gn=[bx(1.4,.9,.6,0,gy,gz+.1),cy(.15,.16,5.4,12,0,gy,gz+3,'z'),cy(.22,.22,.8,10,0,gy,gz+3.8,'z'),bx(.55,.5,.9,0,gy,gz+5.9),bx(.6,.1,.3,0,gy,gz+5.6)];
+    GEO.push({hull:[part(hull,col,1),part(hd,DK,0),part(gear(-1.8,.8,6.4,.55,[-2.6,-1.55,-.5,.55,1.6,2.65],1.3,[-2.1,0,2.1]),DK,0),part(gear(1.8,.8,6.4,.55,[-2.6,-1.55,-.5,.55,1.6,2.65],1.3,[-2.1,0,2.1]),DK,0)],tur:[part(tb,col,1),part(td,DK,0)],gun:[part(gn,col,1)]});GCFG.push({tz:0,gy,gz,mz:gz+6.35})}
+}
+/* карточка танка для ангара: рендер модели во временном холсте (три четверти, прозрачный фон) */
+function renderArt(i){const c=document.createElement('canvas');c.width=256;c.height=128;
+  const r=new W.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(256,128,false);r.setClearColor(0,0);
+  const sc=new W.Scene(),cm=new W.PerspectiveCamera(30,2,.1,100);sc.add(new W.HemisphereLight(0xffffff,0x55566a,1.05));const dl=new W.DirectionalLight(0xffffff,.9);dl.position.set(6,10,7);sc.add(dl);
+  const R=makeTank(i,new W.Color(0x8a9098),0);scene.remove(R.root);sc.add(R.root);R.root.rotation.y=.95;cm.position.set(0,4.4,14.5);cm.lookAt(0,1.5,0);
+  r.render(sc,cm);const u=c.toDataURL('image/png');r.dispose();try{r.forceContextLoss()}catch(e){}return u}
 /* AMX: «орудие» из GLB содержит и качающуюся башню, и ствол — делим по z: всё позади z>zs остаётся башней, ствол с люлькой — орудие */
 function splitGun(G,zs){const p=G.gun[0],ge=p.ge,pa=ge.attributes.position,ix=ge.index.array,A=[],B=[];
   for(let k=0;k<ix.length;k+=3){const z=(pa.getZ(ix[k])+pa.getZ(ix[k+1])+pa.getZ(ix[k+2]))/3;(z>zs?B:A).push(ix[k],ix[k+1],ix[k+2])}
@@ -558,8 +613,8 @@ const MU=[...document.querySelectorAll('#mods span')];
 function modUI(){const m=me.md;MU.forEach(e=>{const k=e.dataset.k,v=m[k]||0,c=v>0?(k==='fire'?'fr':'bd'):'';if(e.className!==c)e.className=c;const t=v>0?String(Math.ceil(v)):'';if(e.lastChild.textContent!==t)e.lastChild.textContent=t})}
 /* экономика: серебро за урон и уничтожения, камуфляжи */
 const RATE=1,KILLB=60,BS={dmg:0,cr:0};
-const ECO={cr:300,own:[0],eq:{0:0,1:0,2:0}};
-try{const j=JSON.parse(localStorage.getItem('tank_eco')||'{}');if(isFinite(j.cr))ECO.cr=Math.max(0,+j.cr);if(Array.isArray(j.own))ECO.own=[...new Set([0,...j.own.map(Number).filter(v=>v>=0&&v<8)])];if(j.eq)for(const k of [0,1,2])if(ECO.own.includes(+j.eq[k]))ECO.eq[k]=+j.eq[k]}catch(e){}
+const ECO={cr:300,own:[0],eq:{0:0,1:0,2:0,3:0,4:0,5:0}};
+try{const j=JSON.parse(localStorage.getItem('tank_eco')||'{}');if(isFinite(j.cr))ECO.cr=Math.max(0,+j.cr);if(Array.isArray(j.own))ECO.own=[...new Set([0,...j.own.map(Number).filter(v=>v>=0&&v<8)])];if(j.eq)for(const k of [0,1,2,3,4,5])if(ECO.own.includes(+j.eq[k]))ECO.eq[k]=+j.eq[k]}catch(e){}
 const saveEco=()=>{try{localStorage.setItem('tank_eco',JSON.stringify(ECO))}catch(e){}};
 const CAMO=[{n:'Заводской',price:0,t:0,s:1,s2:8,a:0x6b7a5a,b:0,c:0},{n:'Лесной',price:150,t:1,s:.7,s2:9,a:0x4a5a2c,b:0x2f3d1f,c:0x6f7a3d},{n:'Пустынный',price:200,t:1,s:.6,s2:10,a:0xc2a36a,b:0x9c7a4a,c:0xd9c48f},
  {n:'Зимний',price:250,t:4,s:.9,s2:9,a:0xe8eef2,b:0x98a3ab,c:0},{n:'Тигр',price:400,t:2,s:.9,s2:8,a:0x6b5a2b,b:0x2d2a17,c:0x8d7a38},{n:'Цифровой',price:500,t:3,s:1.2,s2:6,a:0x56606b,b:0x3a424b,c:0x7b8794},
@@ -608,9 +663,9 @@ function makeTank(ty,col,camo){const G=GEO&&GEO[ty];if(!G)return makeProc(ty,col
   const mats=[],MDL={hull:[],trk:[],tur:[],gun:[]},add=(par,list,x,y,z,md)=>list.forEach(p=>{const mt=new W.MeshPhongMaterial({color:p.t?p.c.clone().lerp(col,.3):p.c,shininess:16,specular:0x1a1a1a,flatShading:!p.n,side:W.DoubleSide});if(p.t){camoPrep(mt);mats.push(mt)}const m=new W.Mesh(p.ge,mt);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;par.add(m);if(!p.ge.boundingBox)p.ge.computeBoundingBox();const bb=p.ge.boundingBox;MDL[md==='hull'&&!p.t&&Math.abs((bb.min.x+bb.max.x)/2)>.9?'trk':md].push(mt)});
   add(root,G.hull,0,0,0,'hull');add(tur,G.tur,0,0,-c.tz,'tur');add(gun,G.gun,0,-c.gy,-c.gz,'gun');
   scene.add(root);const R={root,tur,gun,gz:gun.position.z,pm:mats,mp:MDL,vb:0};setCamo(R,camo|0);return R}
-const TN=['Leopard 1','ИС-7','AMX 50 B'],TS=[10,7,9],THP=[110,180,100],TD=[30,40,20],TR=[.75,1.15,.4],MZ=[7.1,8.3,7.2],GH=[2,2.2,2.6],EMN=[-.16,-.09,-.14],EMX=[.35,.28,.23];
+const TN=['Leopard 1','ИС-7','AMX 50 B','Centurion Action X','Type 71','Vz. 55'],TS=[10,7,9,9,10,8],THP=[110,180,100,125,100,175],TD=[30,40,20,34,28,40],TR=[.75,1.15,.4,.85,.7,1.1],MZ=[7.1,8.3,7.2,7.4,7.15,8.4],GH=[2,2.2,2.6,2.1,1.9,2.15],EMN=[-.16,-.09,-.14,-.16,-.13,-.1],EMX=[.35,.28,.23,.3,.3,.27];
 const MT=c=>new W.MeshLambertMaterial({color:c,flatShading:true});
-const MZE=[7.1,8.3,7.2];if(GEO)GCFG.forEach((c,i)=>{MZ[i]=c.gz+.2;GH[i]=c.gy;MZE[i]=c.mz}); /* MZ — теперь основание орудия (отсюда вылетает снаряд), MZE — дульный срез */
+const MZE=[7.1,8.3,7.2,7.4,7.15,8.4];if(GEO)GCFG.forEach((c,i)=>{MZ[i]=c.gz+.2;GH[i]=c.gy;MZE[i]=c.mz}); /* MZ — теперь основание орудия (отсюда вылетает снаряд), MZE — дульный срез */
 function bx(p,w,h,d,x,y,z,m,rx){const o=new W.Mesh(new W.BoxGeometry(w,h,d),m);o.position.set(x,y,z);if(rx)o.rotation.x=rx;p.add(o);return o}
 function cy(p,r1,r2,l,x,y,z,m,ax,s){const o=new W.Mesh(new W.CylinderGeometry(r1,r2,l,s||8),m);o.position.set(x,y,z);if(ax==='z')o.rotation.x=PI/2;if(ax==='x')o.rotation.z=PI/2;p.add(o);return o}
 const hb=MT(0x4a4e5a),dk=MT(0x23262f),rb=MT(0x14151a),lt=MT(0xe8e2b0);
@@ -683,8 +738,9 @@ function aiTank(b,foes,own,dt,botsOn){
   place(b)}
 function placeNear(o){let n=0;do{const a=Math.random()*6.28,r=12+Math.random()*16;o.x=me.x+Math.sin(a)*r;o.z=me.z+Math.cos(a)*r;n++}while(n<40&&(hit(o.x,o.z,4)||WZ(o.x,o.z)<.9||Math.abs(o.x)>80||Math.abs(o.z)>80));o.a=o.tt=me.tt}
 function startRound(){RD.on=Object.keys(PM).length===0?1:0;RD.t=420;RD.over=0;ST.dmg=ST.blk=ST.ast=0;me.k=0;$('rs').style.display='none';
-  allies.forEach((a,i)=>{scene.remove(a.m.root);a.ty=(me.ty+1+i)%3;a.m=makeTank(a.ty,new W.Color(AC));a.hp=THP[a.ty];a.alive=1;a.rl=1+i;a.md={trk:0,tur:0,gun:0,fire:0};a.m.vb=-1;placeNear(a);a.trkBy=null});
-  bots.forEach(b=>{b.hp=THP[b.ty];b.alive=1;b.rl=1+Math.random()*2;b.md={trk:0,tur:0,gun:0,fire:0};b.m.vb=-1;b.trkBy=null;spawnPos(b,55);b.m.root.visible=true});
+  allies.forEach((a,i)=>{scene.remove(a.m.root);a.ty=(me.ty+1+i*2)%TN.length;a.m=makeTank(a.ty,new W.Color(AC));a.hp=THP[a.ty];a.alive=1;a.rl=1+i;a.md={trk:0,tur:0,gun:0,fire:0};a.m.vb=-1;placeNear(a);a.trkBy=null});
+  const bt=[0,1,2,3,4,5].sort(()=>Math.random()-.5);
+  bots.forEach((b,i)=>{scene.remove(b.m.root);b.ty=bt[i];b.m=makeTank(b.ty,new W.Color(BC[i]));b.hp=THP[b.ty];b.alive=1;b.rl=1+Math.random()*2;b.md={trk:0,tur:0,gun:0,fire:0};b.m.vb=-1;b.trkBy=null;spawnPos(b,55);b.m.root.visible=true});
   tmUI();lgUI();hud()}
 function endRound(res){RD.over=1;const t=$('rst');t.textContent=res>0?'ПОБЕДА':res<0?'ПОРАЖЕНИЕ':'НИЧЬЯ';t.className=res>0?'w':res<0?'l':'';
   $('rsb').innerHTML='<div>Урон<b>'+Math.round(ST.dmg)+'</b></div><div>Заблокировано<b>'+Math.round(ST.blk)+'</b></div><div>Помощь<b>'+Math.round(ST.ast)+'</b></div><div>Уничтожено<b>'+me.k+'</b></div>';
@@ -711,7 +767,7 @@ const BL=[],EX=[],PM={};
 /* баллистика: снаряд — отдельное тело (скорость, гравитация, 3D-попадание), не привязан к прицелу */
 const SH=[{n:'Бронебойный',k:'ББ',pen:190,dm:1,v:90,col:0xffd36e},{n:'Подкалиберный',k:'ПК',pen:260,dm:.8,v:125,col:0x9be8ff},{n:'Фугасный',k:'ОФ',pen:50,dm:1.4,v:75,col:0xff8a4a,he:1}];
 /* броня, мм: лоб/борт/корма корпуса, лоб/борт/корма башни, крыша */
-const ARM=[[70,35,30,60,40,30,20],[220,150,100,260,190,120,50],[120,60,40,70,50,40,25]];
+const ARM=[[70,35,30,60,40,30,20],[220,150,100,260,190,120,50],[120,60,40,70,50,40,25],[110,50,35,130,60,40,25],[80,40,30,100,50,35,20],[180,110,70,230,130,70,40]];
 const TL={on:0,yaw:0,p:0},TLK=()=>TL.on&&!SC.on?0:1; /* фиксация башни: yaw/p — свободный осмотр камерой */
 const SC={on:0,k:0,z:4,q:null},AK=()=>mode==='battle'?Math.tan(cam.fov*PI/360)/.767:1; /* прицел: z — кратность, AK — чувствительность по текущему FOV */
 const BV=90,GRAV=9.8,SEN={s:1,d:1},UPV=new W.Vector3(0,1,0),DV=new W.Vector3();
@@ -771,7 +827,7 @@ function respawn(){me.hp=THP[me.ty];me.md.trk=me.md.tur=me.md.gun=me.md.fire=0;i
 function die(by){me.alive=0;me.m.root.visible=false;me.rt=2.5;me.d++;boom(me.x,me.z,4);hud();say('Вас подбили',2200);if(by&&room)room.emit('kill',{to:by}).catch(()=>{})}
 
 /* ангар */
-const HX=600,HZ=600,ART=JSON.parse($('art').textContent),ROLE=['Универсал','Тяжёлый','Скорострел'];let mode='hangar';
+const HX=600,HZ=600,ART=JSON.parse($('art').textContent),ROLE=['Универсал','Тяжёлый','Скорострел','Прочный средний','Манёвренный','Тяжёлый'];for(let i=3;i<TN.length;i++){try{ART[i]=renderArt(i)}catch(e){console.error(e);ART[i]=ART[0]}}let mode='hangar';
 const hg={sel:0,yaw:.8,pitch:.2,dist:22,td:22,vy:0,idle:0,T:[]};
 (function(){const G=new W.Group();G.position.set(HX,0,HZ);scene.add(G);
   const mk=(geo,col,y,side)=>{const m=new W.Mesh(geo,new W.MeshLambertMaterial({color:col,flatShading:true,side:side||W.FrontSide}));m.position.y=y||0;m.receiveShadow=true;G.add(m);return m};
@@ -790,7 +846,7 @@ function hgShow(t){hg.sel=t;hg.T.forEach(o=>{if(o)o.root.visible=false});
   const bar=(n,v,txt)=>'<span>'+n+' <em>'+txt+'</em></span><i><b style="width:'+Math.round(cl(v,.05,1)*100)+'%"></b></i>';
   $('hn').textContent=TN[t];$('hr').textContent=ROLE[t];
   $('hst').innerHTML=bar('Скорость',TS[t]/10,TS[t])+bar('Броня',THP[t]/180,THP[t])+bar('Урон',TD[t]/40,TD[t])+bar('Перезарядка',.4/TR[t],String(TR[t]).replace('.',',')+' с')+bar('Лоб корпуса',ARM[t][0]/260,ARM[t][0]+' мм')+bar('Лоб башни',ARM[t][3]/260,ARM[t][3]+' мм')}
-function tankCards(c){TN.forEach((n,i)=>{const b=document.createElement('button');b.className='tc';b.innerHTML='<img alt="" src="'+ART[i]+'">'+n+'<small>'+ROLE[i]+'</small>';b.onclick=()=>{hgShow(i);hgOpen(0)};c.appendChild(b)})}
+function tankCards(c){TN.forEach((n,i)=>{const b=document.createElement('button');b.className='tc';b.innerHTML='<img alt="" src="'+ART[i]+'">'+n+'<small>'+ROLE[i]+'</small>';b.onclick=()=>hgShow(i);c.appendChild(b)})}
 tankCards($('hgc'));
 const TH={};function thumb(i){if(TH[i])return TH[i];const m=CAMO[i],c=document.createElement('canvas');c.width=72;c.height=44;const x=c.getContext('2d'),hx=v=>'#'+('000000'+v.toString(16)).slice(-6);
   const h=(a,b)=>{const n=Math.sin(a*127.1+b*311.7)*43758.5453;return n-Math.floor(n)},vn=(a,b)=>{const ia=Math.floor(a),ib=Math.floor(b),fa=a-ia,fb=b-ib,u=fa*fa*(3-2*fa),v=fb*fb*(3-2*fb);return(h(ia,ib)*(1-u)+h(ia+1,ib)*u)*(1-v)+(h(ia,ib+1)*(1-u)+h(ia+1,ib+1)*u)*v};
@@ -806,15 +862,18 @@ function camoRow(c){c.innerHTML='';CAMO.forEach((m,i)=>{const b=document.createE
   b.onclick=()=>{hg.pv=i;setCamo(hg.T[hg.sel],i);camoRow(c)};c.appendChild(b)});camoAct()}
 const MAPD=[['Город','linear-gradient(#7fa6d6,#f0d9b9 40%,#8a8780 41%,#8a8780 66%,#3f4043 67%)','Улицы, кварталы, парк'],['Топи и равнины','linear-gradient(#8aa9c8,#e4dbc2 40%,#9a9a52 41%,#9a9a52 55%,#3f4a38 56%)','Озёра, трясина, поля'],['Деревня и холм','linear-gradient(#6c9bd6,#f2d7b0 40%,#6a9a3a 41%,#c9a84a 70%,#7a5a3a 71%)','Деревня, поле, холм']];
 function mapRow(c){c.innerHTML='';MAPD.forEach((m,i)=>{const b=document.createElement('button');b.className='cc mp'+(i===MAPI?' on':'');b.innerHTML='<i style="background:'+m[1]+'"></i>'+m[0]+'<small>'+m[2]+'</small>';
-  b.onclick=()=>{MAPI=i;try{localStorage.setItem('tank_map',i)}catch(e){}mapRow(c);hgOpen(0);$('hmp').textContent='Загрузка карты…';setTimeout(()=>{try{if(MAPB!==MAPI)buildMap(MAPI)}catch(e){console.error(e)}hgRefresh()},60)};c.appendChild(b)})}
+  b.onclick=()=>{MAPI=i;try{localStorage.setItem('tank_map',i)}catch(e){}mapRow(c);$('hmp').textContent='Загрузка карты…';setTimeout(()=>{try{if(MAPB!==MAPI)buildMap(MAPI)}catch(e){console.error(e)}hgRefresh()},60)};c.appendChild(b)})}
 function hgRefresh(){$('wal').textContent=Math.round(ECO.cr);$('hnick').textContent=nick;$('hsum').style.display=hTab===1?'none':'';$('hav').textContent=nick.charAt(0);$('hmpi').style.background=MAPD[MAPI][1];$('hmp').textContent=MAPS[MAPI].n;$('hca').hidden=hTab!==1||!hOpen;{const hb=document.querySelectorAll('#hgt button');if(hb[2])hb[2].textContent='Карта · '+MAPS[MAPI].n}
   $('hsum').textContent=(BS.dmg||me.k)?'Прошлый бой: урон '+Math.round(BS.dmg)+', уничтожено '+me.k+', заработано '+Math.round(BS.cr)+' ₡':''}
 function hgTab0(t){hTab=t;document.querySelectorAll('#hgt button').forEach((b,i)=>b.classList.toggle('on',i===t));const c=$('hgc');c.innerHTML='';c.scrollLeft=0;const T=hg.T[hg.sel];
   if(t===0){tankCards(c);if(T)setCamo(T,ECO.eq[hg.sel]|0);hgShow(hg.sel)}else if(t===1){hg.pv=ECO.eq[hg.sel]|0;if(T)setCamo(T,hg.pv);camoRow(c)}else{if(T)setCamo(T,ECO.eq[hg.sel]|0);mapRow(c)}hgRefresh()}
 document.querySelectorAll('#hgt button').forEach((b,i)=>b.onclick=()=>hgTab(i));
 /* выдвижная панель: техника / камуфляж / карта; по умолчанию скрыта */
-function hgOpen(v){hOpen=v?1:0;$('hgs').classList.toggle('open',!!v);if(!v)document.querySelectorAll('#hgt button').forEach(b=>b.classList.remove('on'));hgRefresh()}
-function hgTab(t){if(hOpen&&hTab===t){hgOpen(0);return}hgTab0(t);hgOpen(1)}
+/* в закрытом виде внизу остаётся ряд кнопок; уезжают только карточки (высота считается по факту) */
+function hgMeasure(){const g=$('hgs'),t=$('hgt');if(!g.offsetHeight)return;g.style.setProperty('--ty',(g.offsetHeight-t.offsetTop-t.offsetHeight-(parseFloat(getComputedStyle(g).paddingBottom)||0))+'px')}
+addEventListener('resize',hgMeasure);
+function hgOpen(v){hgMeasure();hOpen=v?1:0;$('hgs').classList.toggle('open',!!v);document.querySelectorAll('#hgt button').forEach((b,i)=>b.classList.toggle('on',!!v&&i===hTab));hgRefresh()}
+function hgTab(t){hgTab0(t);hgOpen(1)}
 const RC=new W.Raycaster(),NDC=new W.Vector2();
 function hgTap(x,y){const T=hg.T[hg.sel];let on=0;if(T){NDC.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);cam.updateMatrixWorld();RC.setFromCamera(NDC,cam);on=RC.intersectObject(T.root,true).length>0}
   const p=$('hgi');if(on)p.classList.toggle('show');else{p.classList.remove('show');if(hOpen)hgOpen(0)}}
@@ -930,7 +989,7 @@ function frame(now){
   }else if(me.m){me.rt-=dt;if(me.rt<=0&&mode==='battle'&&!RD.on)respawn()}
   if(me.m)place(me);auEng(dt);me.sp=Math.min(1,Math.hypot(me.x-(me.px===undefined?me.x:me.px),me.z-(me.pz===undefined?me.z:me.pz))/Math.max(dt,.001)/10);me.px=me.x;me.pz=me.z;
   const ps=room?room.peers().filter(p=>!p.isMe&&p.presence&&typeof p.presence.x==='number'&&typeof p.presence.z==='number'):[],seen={};
-  ps.forEach(p=>{const q=p.presence,ty=q.ty===1||q.ty===2?q.ty:0,cm=cl(Math.floor(+q.cm||0),0,CAMO.length-1);seen[p.peer]=1;let o=PM[p.peer];
+  ps.forEach(p=>{const q=p.presence,ty=cl(Math.floor(+q.ty||0),0,TN.length-1),cm=cl(Math.floor(+q.cm||0),0,CAMO.length-1);seen[p.peer]=1;let o=PM[p.peer];
     if(!o||o.ty!==ty||o.cm!==cm){if(o){scene.remove(o.m.root);if(o._l)o._l.remove()}const hue=isFinite(q.c)?cl(+q.c,0,360):200;o=PM[p.peer]={ty,cm,x:q.x,z:q.z,a:0,tt:0,m:makeTank(ty,new W.Color(`hsl(${hue},65%,48%)`),cm)}}
     const k=Math.min(1,dt*12);o.x+=(q.x-o.x)*k;o.z+=(q.z-o.z)*k;o.a=turn(o.a,+q.a||0,k);o.tt=turn(o.tt,+q.t||0,k);o.ep=cl(+q.e||0,-.3,.4);o.hp=+q.h||0;{const g=+q.md||0;o.md={trk:g&1,tur:(g>>1)&1,gun:(g>>2)&1,fire:(g>>3)&1}}place(o);o.m.root.visible=q.h>0;o.n=String(q.n||'').slice(0,12);o.k=+q.k||0});
   for(const id in PM)if(!seen[id]){scene.remove(PM[id].m.root);if(PM[id]._l)PM[id]._l.remove();delete PM[id]}
